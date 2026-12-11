@@ -1,0 +1,991 @@
+/* ==========================================================================
+   Memory Map - Instagram Stories-style Immersive Tour Player Styles
+   ========================================================================== */
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  background: #070b14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #ffffff;
+}
+
+.tour-overlay.hidden {
+  display: none !important;
+}
+
+/* ぼかし背景（特にPC横画面のステージ周囲を美しく彩る） */
+.tour-ambient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, #1e293b 0%, #070b14 75%);
+}
+
+.tour-ambient-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(44px) brightness(0.38) saturate(1.3);
+  transform: scale(1.18);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.tour-ambient-img.visible {
+  opacity: 1;
+}
+
+/* メインステージ（スマホ縦画面は全画面、PC横画面は16:9横長ステージ） */
+.tour-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0b1120;
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-stage {
+    width: min(1280px, calc(100vw - 40px), calc((100dvh - 40px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    height: auto;
+    max-height: calc(100dvh - 40px);
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   全面写真ステージ & Ken Burns 効果
+   -------------------------------------------------------------------------- */
+.tour-photo-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: radial-gradient(circle at 30% 25%, #1e293b 0%, #0f172a 55%, #020617 100%);
+}
+
+.tour-photo-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.48s ease;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.tour-photo-img.active {
+  opacity: 1;
+}
+
+.tour-photo-img.kb-a {
+  animation: tourKenBurnsA 7.5s ease-out forwards;
+}
+
+.tour-photo-img.kb-b {
+  animation: tourKenBurnsB 7.5s ease-out forwards;
+}
+
+.tour-stage.is-paused .tour-photo-img,
+.tour-stage.is-hold-paused .tour-photo-img {
+  animation-play-state: paused !important;
+}
+
+@keyframes tourKenBurnsA {
+  0% {
+    transform: scale(1) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1.4%, -1%, 0);
+  }
+}
+
+@keyframes tourKenBurnsB {
+  0% {
+    transform: scale(1.03) translate3d(-1%, 0.6%, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(1.2%, -1%, 0);
+  }
+}
+
+/* 可読性向上のための上下グラデーションスクリム */
+.tour-scrim-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36%;
+  background: linear-gradient(
+    to bottom,
+    rgba(2, 6, 23, 0.72) 0%,
+    rgba(2, 6, 23, 0.32) 55%,
+    rgba(2, 6, 23, 0) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+.tour-scrim-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 46%;
+  background: linear-gradient(
+    to top,
+    rgba(2, 6, 23, 0.84) 0%,
+    rgba(2, 6, 23, 0.42) 52%,
+    rgba(2, 6, 23, 0) 100%
+  );
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   2階建て進捗バー & トップヘッダー
+   -------------------------------------------------------------------------- */
+.tour-top-chrome {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 0 14px;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-top-chrome {
+    padding: 16px 22px 0 22px;
+  }
+}
+
+.tour-progress-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* 上段: 太いバー（スポット単位） */
+.tour-spot-progress-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.tour-spot-seg {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  overflow: hidden;
+}
+
+/* 下段: 細いサブバー（現在スポット内の写真単位） */
+.tour-photo-progress-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.tour-photo-seg {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.tour-seg-fill {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: inherit;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.tour-photo-seg .tour-seg-fill {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* トップ情報行（左: 1 / 20 カウンター＋アルバム名, 右: 写真 n / N バッジ＋ドット） */
+.tour-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tour-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tour-counter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: #f8fafc;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tour-album-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 右上: 複数写真バッジ + ドット */
+.tour-photo-badge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.tour-photo-badge:hover {
+  background: rgba(15, 23, 42, 0.78);
+  transform: scale(1.03);
+}
+
+.tour-photo-badge.hidden {
+  display: none !important;
+}
+
+.tour-photo-extra-hint {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.35);
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  color: #dbeafe;
+}
+
+.tour-photo-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tour-photo-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.38);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.tour-photo-dot.active {
+  background: #ffffff;
+  transform: scale(1.3);
+}
+
+/* --------------------------------------------------------------------------
+   スポット名（画面内の1か所のみに表示）
+   -------------------------------------------------------------------------- */
+.tour-spot-title-wrap {
+  position: absolute;
+  top: 40%;
+  left: 20px;
+  right: 20px;
+  transform: translateY(-50%);
+  z-index: 15;
+  text-align: center;
+  pointer-events: none;
+  padding: 0 8px;
+}
+
+.tour-spot-title {
+  margin: 0;
+  font-size: clamp(1.65rem, 6.2vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.72),
+    0 6px 28px rgba(0, 0, 0, 0.55);
+  word-break: break-word;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-spot-title-wrap {
+    top: 15%;
+    left: 10%;
+    right: 10%;
+    transform: none;
+  }
+
+  .tour-spot-title {
+    font-size: clamp(1.9rem, 2.8vw, 2.75rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   長押し一時停止インジケーター
+   -------------------------------------------------------------------------- */
+.tour-hold-indicator {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.tour-stage.is-hold-paused .tour-hold-indicator {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   左右端タップ領域 & PCホバー時 ‹ › 表示
+   -------------------------------------------------------------------------- */
+.tour-tap-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  touch-action: none;
+}
+
+.tour-tap-zone {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.tour-tap-zone.left {
+  flex: 0 0 25%;
+  justify-content: flex-start;
+  padding-left: 12px;
+}
+
+.tour-tap-zone.center {
+  flex: 1;
+  cursor: zoom-in;
+}
+
+.tour-tap-zone.right {
+  flex: 0 0 25%;
+  justify-content: flex-end;
+  padding-right: 12px;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-tap-zone.left,
+  .tour-tap-zone.right {
+    flex: 0 0 18%;
+  }
+}
+
+.tour-edge-chevron {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.92);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tour-tap-zone.left:hover .tour-edge-chevron,
+  .tour-tap-zone.right:hover .tour-edge-chevron {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   下部スタック（最小限の操作ボタン + すりガラス情報カード + ミニ地図）
+   -------------------------------------------------------------------------- */
+.tour-bottom-stack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)) 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-bottom-stack {
+    padding: 0 22px 20px 22px;
+    gap: 14px;
+  }
+}
+
+/* 最小限の操作ボタン群（再生/一時停止・速度切替・閉じる のみ、中央配置） */
+.tour-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: auto;
+  align-self: center;
+}
+
+.tour-round-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.16s ease, background 0.18s ease, border-color 0.18s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+.tour-round-btn:hover {
+  background: rgba(37, 99, 235, 0.85);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: scale(1.06);
+}
+
+.tour-round-btn.close-btn:hover {
+  background: rgba(239, 68, 68, 0.85);
+}
+
+.tour-speed-pill {
+  height: 36px;
+  min-width: 58px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s ease, background 0.18s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+.tour-speed-pill:hover {
+  background: rgba(30, 41, 59, 0.88);
+  transform: scale(1.05);
+}
+
+/* 下部横並び行（左: すりガラス情報カード, 右: ミニ地図） */
+.tour-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.tour-info-card {
+  pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  padding: 11px 14px;
+  color: #f8fafc;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tour-info-card.hidden {
+  display: none !important;
+}
+
+.tour-info-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(203, 213, 225, 0.92);
+}
+
+.tour-info-date.hidden {
+  display: none !important;
+}
+
+.tour-info-diary {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #f1f5f9;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.tour-info-diary.hidden {
+  display: none !important;
+}
+
+.tour-info-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tour-info-tags.hidden {
+  display: none !important;
+}
+
+.tour-info-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-info-card {
+    max-width: 600px;
+    padding: 14px 18px;
+    gap: 7px;
+  }
+
+  .tour-info-diary {
+    font-size: 0.9rem;
+    -webkit-line-clamp: 2;
+  }
+}
+
+/* ミニ地図カード（常時右下表示） */
+.tour-minimap-card {
+  pointer-events: auto;
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+  background: #1e293b;
+  position: relative;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-minimap-card {
+    width: 232px;
+    height: 152px;
+    border-radius: 18px;
+  }
+}
+
+.tour-minimap {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.tour-minimap.leaflet-container {
+  background: #1e293b;
+  font-family: inherit;
+}
+
+/* ミニ地図上の現在地パルスマーカー */
+.tour-minimap-pulse-wrap {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tour-minimap-pulse-ring {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.45);
+  animation: tourMiniPulse 1.8s ease-out infinite;
+}
+
+.tour-minimap-pulse-dot {
+  position: relative;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #2563eb;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+@keyframes tourMiniPulse {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   タイトルカード（開始2秒） & 終了カード
+   -------------------------------------------------------------------------- */
+.tour-story-card {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  background: rgba(7, 11, 20, 0.86);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.tour-story-card.hidden {
+  display: none !important;
+}
+
+.tour-story-card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(20px) brightness(0.32) saturate(1.25);
+  transform: scale(1.12);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.tour-story-card-content {
+  position: relative;
+  z-index: 2;
+  max-width: 580px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.tour-card-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(147, 197, 253, 0.3);
+}
+
+.tour-card-title {
+  margin: 4px 0 0 0;
+  font-size: clamp(1.75rem, 5.5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  word-break: break-word;
+}
+
+.tour-card-meta {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.86);
+}
+
+.tour-card-close-corner {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: 16px;
+  z-index: 5;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .tour-card-close-corner {
+    top: 20px;
+    right: 22px;
+  }
+}
+
+.tour-outro-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.tour-outro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  transition: transform 0.16s ease, background 0.18s ease;
+}
+
+.tour-outro-btn.primary {
+  background: #2563eb;
+  border-color: rgba(147, 197, 253, 0.45);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+}
+
+.tour-outro-btn.primary:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.tour-outro-btn.secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  backdrop-filter: blur(10px);
+}
+
+.tour-outro-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   ツアー内ライトボックス（ステージ全体に合わせて表示、見出しは「写真 n / N」のみ）
+   -------------------------------------------------------------------------- */
+.tour-lightbox {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  border-radius: inherit;
+  background: rgba(5, 8, 16, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px;
+  box-sizing: border-box;
+}
+
+.tour-lightbox.hidden {
+  display: none !important;
+}
+
+.tour-lightbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 3;
+}
+
+.tour-lightbox-heading {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+}
+
+.tour-lightbox-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+}
+
+.tour-lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.2s ease;
+}
+
+.tour-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  transition: background 0.18s ease, transform 0.16s ease;
+}
+
+.tour-lightbox-nav:hover {
+  background: rgba(37, 99, 235, 0.88);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.tour-lightbox-nav.prev {
+  left: 6px;
+}
+
+.tour-lightbox-nav.next {
+  right: 6px;
+}
+
+.tour-lightbox-nav.hidden {
+  display: none !important;
+}
+
+.tour-lightbox-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 16px;
+}
+
+.tour-lightbox-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.tour-lightbox-dot.active {
+  background: #ffffff;
+  transform: scale(1.35);
+}
